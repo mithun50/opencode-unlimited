@@ -1,0 +1,83 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opencode-unlimited"
+version = "0.1.0"
+description = "Local HTTP/HTTPS proxy for OpenCode with Tor, WARP, and direct egress lanes and automatic failover."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Mithun Gowda B", email = "mithungowda.b7411@gmail.com" }]
+keywords = ["opencode", "proxy", "tor", "warp", "rate-limit", "cli", "termux"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: Proxy Servers",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "typer>=0.12",
+    "rich>=13",
+    "aiohttp>=3.9",
+    "httpx[socks]>=0.27",
+    "stem>=1.8",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+dashboard = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.4", "trustme>=1.1"]
+
+[project.scripts]
+ocu = "opencode_unlimited.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/mithun50/opencode-unlimited"
+Documentation = "https://github.com/mithun50/opencode-unlimited/tree/main/docs"
+Repository = "https://github.com/mithun50/opencode-unlimited"
+Issues = "https://github.com/mithun50/opencode-unlimited/issues"
+Changelog = "https://github.com/mithun50/opencode-unlimited/blob/main/CHANGELOG.md"
+Security = "https://github.com/mithun50/opencode-unlimited/blob/main/SECURITY.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/opencode_unlimited"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/docs",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/pyproject.toml",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "I"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

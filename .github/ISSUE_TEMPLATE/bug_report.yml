@@ -1,0 +1,50 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems: please report privately instead, see [SECURITY.md](https://github.com/mithun50/opencode-unlimited/blob/main/SECURITY.md).
+        Check [Troubleshooting](https://github.com/mithun50/opencode-unlimited/blob/main/docs/troubleshooting.md) first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ocu start -d
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: From `ocu logs -n 100` (restart with `-v` for debug logs). Remove tokens and other secrets.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: ocu version
+      placeholder: output of `ocu version`
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and Python version
+      placeholder: Windows 11, Python 3.13
+    validations:
+      required: true
+  - type: input
+    id: opencode
+    attributes:
+      label: OpenCode version (if relevant)
+      placeholder: output of `opencode --version`

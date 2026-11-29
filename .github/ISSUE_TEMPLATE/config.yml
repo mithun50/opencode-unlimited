@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/mithun50/opencode-unlimited/security/advisories/new
+    about: Please report security issues privately.
+  - name: Documentation
+    url: https://github.com/mithun50/opencode-unlimited/tree/main/docs
+    about: Architecture, configuration, Tor setup, testing, and troubleshooting.
