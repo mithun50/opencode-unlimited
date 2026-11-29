@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Added
 
 - `ocu tor status`, `ocu tor install`, `ocu tor path`, and `ocu tor renew`.
@@ -36,8 +38,5 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Direct-lane tunnels race IPv6 and IPv4 (Happy Eyeballs) instead of waiting about 2 seconds on a refused address.
 - One shared TLS context for upstream clients (about 0.7 s saved on the first request after each rotation).
 
-## 0.1.0
-
-- Initial release.
-
-[Unreleased]: https://github.com/mithun50/opencode-unlimited/commits/main
+[Unreleased]: https://github.com/mithun50/opencode-unlimited/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mithun50/opencode-unlimited/releases/tag/v0.1.0
