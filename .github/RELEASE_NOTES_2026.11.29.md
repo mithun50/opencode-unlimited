@@ -25,6 +25,8 @@ pipx upgrade opencode-unlimited
 ocu version   # opencode-unlimited v2026.11.29
 ```
 
-**Full diff:** https://github.com/mithun50/opencode-unlimited/compare/v0.1.0...v2026.11.29
+**Full diff:** https://github.com/mithun50/opencode-unlimited/commits/main
 **Changelog:** https://github.com/mithun50/opencode-unlimited/blob/main/CHANGELOG.md#20261129
 **PyPI:** https://pypi.org/project/opencode-unlimited/2026.11.29/
+
+> Note: the `v0.1.0` git tag was removed from this repo after that release, though the `0.1.0` package version remains on PyPI permanently (PyPI never allows removing or reusing a published version number). `v2026.11.29` is the first tagged release in the current repo history.
