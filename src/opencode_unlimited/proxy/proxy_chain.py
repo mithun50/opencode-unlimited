@@ -13,7 +13,6 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import List, Optional
 
 import httpx
 from rich.table import Table
@@ -105,7 +104,7 @@ class ProxyChain:
     def __init__(self, config) -> None:
         self._config = config
         lanes = self._build_priority(getattr(config, "lanes_priority", []))
-        self._lanes: List[Lane] = [
+        self._lanes: list[Lane] = [
             lane
             for lane in lanes
             if lane not in _ENABLE_FLAGS or getattr(config, _ENABLE_FLAGS[lane], True) is not False
@@ -119,7 +118,7 @@ class ProxyChain:
         self._index: int = 0  # index into self._lanes
         log.info(
             "ProxyChain initialised. Priority: %s",
-            [l.value for l in self._lanes],
+            [lane.value for lane in self._lanes],
         )
 
     # ------------------------------------------------------------------
@@ -127,13 +126,13 @@ class ProxyChain:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _build_priority(priority_names: List[str]) -> List[Lane]:
+    def _build_priority(priority_names: list[str]) -> list[Lane]:
         """
         Build an ordered lane list respecting user-configured priority.
         Unknown names are silently skipped; missing lanes are appended.
         """
         seen: set[Lane] = set()
-        result: List[Lane] = []
+        result: list[Lane] = []
 
         for name in priority_names:
             lane = LANE_ALIASES.get(str(name).lower())
@@ -165,7 +164,7 @@ class ProxyChain:
         return self._statuses[self.current_lane]
 
     @property
-    def lanes(self) -> List[Lane]:
+    def lanes(self) -> list[Lane]:
         """Lanes in rotation order (copy)."""
         return list(self._lanes)
 
@@ -183,7 +182,7 @@ class ProxyChain:
             self._lanes.append(Lane.DIRECT)
             self._statuses[Lane.DIRECT] = LaneStatus(lane=Lane.DIRECT)
         self._index = self._lanes.index(current) if current in self._lanes else 0
-        log.info("Lane %s disabled; rotation is now %s.", lane.value, [l.value for l in self._lanes])
+        log.info("Lane %s disabled; rotation is now %s.", lane.value, [lane.value for lane in self._lanes])
 
     def mark_success(self, lane: Lane) -> None:
         """Clear the fail counter after a successful request, so failures must be consecutive."""
@@ -246,7 +245,7 @@ class ProxyChain:
                 status.fail_count,
             )
 
-    def get_socks_url(self, lane: Optional[Lane] = None) -> Optional[str]:
+    def get_socks_url(self, lane: Lane | None = None) -> str | None:
         """
         Return the SOCKS5 proxy URL for the given lane (defaults to
         ``current_lane``).  Returns ``None`` for ``DIRECT``.

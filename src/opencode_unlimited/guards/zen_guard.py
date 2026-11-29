@@ -10,10 +10,10 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
-from dataclasses import dataclass, field
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Awaitable, List, Optional
 
 from rich.console import Console
 from rich.panel import Panel
@@ -46,7 +46,7 @@ class RateLimitEvent:
     timestamp: datetime
     lane: str
     url: str
-    retry_after: Optional[int] = None
+    retry_after: int | None = None
 
     def __str__(self) -> str:  # noqa: D105
         ra = f"  retry_after={self.retry_after}s" if self.retry_after is not None else ""
@@ -71,7 +71,7 @@ class ZenGuard:
     def __init__(
         self,
         proxy_chain,
-        auto_resume_handler: Optional[Callable[[], Awaitable[None]]] = None,
+        auto_resume_handler: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         """
         Parameters
@@ -84,7 +84,7 @@ class ZenGuard:
         """
         self._proxy_chain = proxy_chain
         self._auto_resume_handler = auto_resume_handler
-        self._events: List[RateLimitEvent] = []
+        self._events: list[RateLimitEvent] = []
         self._lock = asyncio.Lock()
 
     # ------------------------------------------------------------------
@@ -95,7 +95,7 @@ class ZenGuard:
         self,
         url: str,
         lane: str,
-        retry_after: Optional[int] = None,
+        retry_after: int | None = None,
         rotate: bool = True,
     ) -> None:
         """
@@ -115,7 +115,7 @@ class ZenGuard:
         )
 
         # Rich warning panel
-        body_lines: List[str] = [
+        body_lines: list[str] = [
             f"[bold yellow]URL:[/]        {url}",
             f"[bold yellow]Lane:[/]       {lane}",
         ]
@@ -162,7 +162,7 @@ class ZenGuard:
     # Event accessors
     # ------------------------------------------------------------------
 
-    def get_events(self) -> List[RateLimitEvent]:
+    def get_events(self) -> list[RateLimitEvent]:
         """Return a snapshot of recent :class:`RateLimitEvent` objects."""
         return list(self._events)
 
@@ -217,7 +217,7 @@ class ZenGuard:
                 m = _PATTERN_429.search(line)
                 if m:
                     url = m.group("url") or m.group("url2") or "unknown"
-                    retry_after: Optional[int] = None
+                    retry_after: int | None = None
                     rm = _RETRY_AFTER_PATTERN.search(line)
                     if rm:
                         retry_after = int(rm.group("sec"))

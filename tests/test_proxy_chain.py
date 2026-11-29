@@ -6,12 +6,9 @@ Run with:  pytest tests/test_proxy_chain.py -v
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
-import pytest
-
-from opencode_unlimited.proxy.proxy_chain import Lane, LaneStatus, ProxyChain
-
+from opencode_unlimited.proxy.proxy_chain import Lane, ProxyChain
 
 # ---------------------------------------------------------------------------
 # Fixtures

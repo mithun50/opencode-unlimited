@@ -13,18 +13,13 @@ import signal
 import sys
 import time
 from pathlib import Path
-from typing import Optional
 
 import typer
-from rich import print as rprint
-from rich.columns import Columns
 from rich.console import Console
 from rich.live import Live
 from rich.panel import Panel
-from rich.spinner import Spinner
 from rich.syntax import Syntax
 from rich.table import Table
-from rich.text import Text
 
 from opencode_unlimited import __version__
 from opencode_unlimited.config import load_config, reset_config, save_config
@@ -96,7 +91,7 @@ def _delete_pid() -> None:
         PID_FILE.unlink(missing_ok=True)
 
 
-def _read_pid() -> Optional[int]:
+def _read_pid() -> int | None:
     if not PID_FILE.exists():
         return None
     try:
@@ -174,6 +169,7 @@ def _status_panel() -> Panel:
 def _run_stack_in_background_thread(cfg, dashboard: bool) -> tuple:
     """Start the async proxy/guard/egress stack in a background thread."""
     import threading
+
     from opencode_unlimited.daemon import run_stack
 
     loop_holder: dict = {}
@@ -342,7 +338,7 @@ def setup_opencode() -> None:
 
 @app.command("run")
 def run_opencode(
-    opencode_args: Optional[list[str]] = typer.Argument(
+    opencode_args: list[str] | None = typer.Argument(  # noqa: B008 - typer's documented pattern
         None,
         help="Extra arguments forwarded to OpenCode (use -- before flags)",
     ),
@@ -396,7 +392,7 @@ def run_opencode(
         )
     except FileNotFoundError as exc:
         console.print(f"[red]Error:[/red] {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
     finally:
         if stop_on_exit and started_here:
             pid = _read_pid()
@@ -510,7 +506,7 @@ def config_set(
         coerced = getattr(cfg, key)
     except (ValueError, TypeError) as exc:
         console.print(f"[red]Invalid value:[/red] {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
     save_config(cfg)
     console.print(f"[green]Set[/green] [cyan]{key}[/cyan] = {coerced!r}")
@@ -538,7 +534,7 @@ def lanes_list() -> None:
         console.print(pc.status_table())
     except Exception as exc:
         console.print(f"[red]Error:[/red] {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
 
 @lanes_app.command("rotate")
@@ -552,7 +548,7 @@ def lanes_rotate() -> None:
         console.print(f"[green]Rotated to lane:[/green] [cyan]{new_lane.value}[/cyan]")
     except Exception as exc:
         console.print(f"[red]Error:[/red] {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
 
 @lanes_app.command("warp")
@@ -661,7 +657,7 @@ def accounts_remove(
         console.print(f"[green]Removed account[/green] [cyan]{account_id}[/cyan]")
     except ValueError as exc:
         console.print(f"[red]Error:[/red] {exc}")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
 
 @accounts_app.command("rotate")
@@ -691,7 +687,7 @@ def dashboard(
         from opencode_unlimited.proxy.proxy_chain import ProxyChain
     except ImportError as exc:
         console.print(f"[red]Import error:[/red] {exc}\nInstall extras: pip install opencode-unlimited[dashboard]")
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
     cfg = load_config()
     proxy_chain = ProxyChain(cfg)

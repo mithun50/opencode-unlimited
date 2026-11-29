@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [2026.11.29]
+
+### Changed
+
+- Cleaned up lint warnings across the codebase: unused imports, deprecated typing imports (`Optional`/`List`/`Dict` to modern syntax), ambiguous single-letter variable names, and missing `from exc` on re-raised exceptions in the CLI's error handling.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
@@ -38,5 +44,6 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Direct-lane tunnels race IPv6 and IPv4 (Happy Eyeballs) instead of waiting about 2 seconds on a refused address.
 - One shared TLS context for upstream clients (about 0.7 s saved on the first request after each rotation).
 
-[Unreleased]: https://github.com/mithun50/opencode-unlimited/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mithun50/opencode-unlimited/compare/v2026.11.29...HEAD
+[2026.11.29]: https://github.com/mithun50/opencode-unlimited/compare/v0.1.0...v2026.11.29
 [0.1.0]: https://github.com/mithun50/opencode-unlimited/releases/tag/v0.1.0

@@ -14,7 +14,6 @@ import subprocess
 import sys
 import webbrowser
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 import typer
 from rich.console import Console
@@ -26,7 +25,7 @@ console = Console()
 OPENCODE_DOWNLOAD_URL = "https://opencode.ai/download"
 
 
-def find_opencode_cli(custom_path: str = "") -> Optional[str]:
+def find_opencode_cli(custom_path: str = "") -> str | None:
     """Locate the `opencode` CLI binary on the current OS."""
     if custom_path:
         p = Path(custom_path).expanduser()
@@ -43,7 +42,7 @@ def find_opencode_cli(custom_path: str = "") -> Optional[str]:
             return found
 
     home = Path.home()
-    extra_paths: List[Path] = []
+    extra_paths: list[Path] = []
     if sys.platform == "win32":
         appdata = Path(os.environ.get("APPDATA", home / "AppData" / "Roaming"))
         localappdata = Path(os.environ.get("LOCALAPPDATA", home / "AppData" / "Local"))
@@ -67,7 +66,7 @@ def find_opencode_cli(custom_path: str = "") -> Optional[str]:
     return None
 
 
-def find_opencode_desktop(custom_path: str = "") -> Optional[Path]:
+def find_opencode_desktop(custom_path: str = "") -> Path | None:
     """Locate the OpenCode Desktop application on Windows, macOS, or Linux."""
     if custom_path:
         p = Path(custom_path).expanduser()
@@ -105,7 +104,7 @@ def find_opencode_desktop(custom_path: str = "") -> Optional[Path]:
     return None
 
 
-def detect_opencode(cfg=None) -> Dict[str, Optional[str]]:
+def detect_opencode(cfg=None) -> dict[str, str | None]:
     """Return detected paths for OpenCode CLI and Desktop."""
     cli_custom = getattr(cfg, "opencode_cli_path", "") if cfg else ""
     desk_custom = getattr(cfg, "opencode_desktop_path", "") if cfg else ""
@@ -117,7 +116,7 @@ def detect_opencode(cfg=None) -> Dict[str, Optional[str]]:
     }
 
 
-def print_detection_table(detected: Dict[str, Optional[str]]) -> None:
+def print_detection_table(detected: dict[str, str | None]) -> None:
     """Print a Rich table showing which OpenCode targets are installed."""
     table = Table(title="OpenCode Detection", show_lines=True)
     table.add_column("Target", style="cyan")
@@ -146,7 +145,7 @@ def install_opencode_cli() -> bool:
     brew = shutil.which("brew")
     curl = shutil.which("curl")
 
-    methods: List[Tuple[str, List[str]]] = []
+    methods: list[tuple[str, list[str]]] = []
     if sys.platform != "win32" and brew:
         methods.append(("Homebrew (brew install anomalyco/tap/opencode)", ["brew", "install", "anomalyco/tap/opencode"]))
     if npm:
@@ -219,7 +218,7 @@ def install_opencode_desktop() -> bool:
     return find_opencode_desktop() is not None
 
 
-def prompt_and_install_opencode(cfg, save_fn, *, prefer_desktop: bool = False) -> Optional[bool]:
+def prompt_and_install_opencode(cfg, save_fn, *, prefer_desktop: bool = False) -> bool | None:
     """
     Detect OpenCode; if missing, interactively ask the user whether to install
     OpenCode CLI, OpenCode Desktop, or provide a custom path.
@@ -291,8 +290,8 @@ def prompt_and_install_opencode(cfg, save_fn, *, prefer_desktop: bool = False) -
 
 def build_proxy_env(
     proxy_port: int,
-    base_env: Optional[Dict[str, str]] = None,
-) -> Dict[str, str]:
+    base_env: dict[str, str] | None = None,
+) -> dict[str, str]:
     """Return a copy of the environment configured to route through ZenProxy."""
     env = dict(base_env if base_env is not None else os.environ)
     proxy_url = f"http://127.0.0.1:{proxy_port}"
@@ -309,7 +308,7 @@ def build_proxy_env(
 
 def launch_opencode(
     proxy_port: int,
-    extra_args: Optional[List[str]] = None,
+    extra_args: list[str] | None = None,
     *,
     desktop: bool = False,
     cfg=None,
@@ -357,7 +356,7 @@ def launch_opencode(
     return proc.returncode
 
 
-def with_private_server(args: List[str]) -> List[str]:
+def with_private_server(args: list[str]) -> list[str]:
     """
     Add ``--standalone`` so OpenCode makes its API calls from a process that
     inherits our proxy environment.

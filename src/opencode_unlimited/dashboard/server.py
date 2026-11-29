@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
-from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -349,7 +347,6 @@ def create_app(proxy_chain, zen_guard, account_pool, config):  # noqa: ANN001
             "FastAPI is required for the dashboard. Install it with: pip install fastapi uvicorn"
         ) from exc
 
-    import datetime as _dt
 
     app = FastAPI(title="OpenCode Unlimited Dashboard", version="0.1.0")
 

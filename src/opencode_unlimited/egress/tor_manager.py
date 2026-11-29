@@ -12,7 +12,6 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Optional
 
 from rich.console import Console
 
@@ -75,11 +74,11 @@ class TorManager:
         self.control_port = control_port
         self.control_password = control_password
 
-        self._binary: Optional[str] = find_tor_binary()
-        self._process: Optional[asyncio.subprocess.Process] = None
-        self._torrc_path: Optional[Path] = None
+        self._binary: str | None = find_tor_binary()
+        self._process: asyncio.subprocess.Process | None = None
+        self._torrc_path: Path | None = None
         self._data_dir: Path = data_dir
-        self._drain_task: Optional[asyncio.Task] = None
+        self._drain_task: asyncio.Task | None = None
         self.external = False  # True when reusing a Tor we didn't start
 
         log.debug(
@@ -92,7 +91,7 @@ class TorManager:
     # ------------------------------------------------------------------
 
     @property
-    def binary(self) -> Optional[str]:
+    def binary(self) -> str | None:
         return self._binary
 
     def is_tor_available(self) -> bool:
@@ -257,7 +256,7 @@ class TorManager:
     # IP query
     # ------------------------------------------------------------------
 
-    async def get_current_exit_ip(self) -> Optional[str]:
+    async def get_current_exit_ip(self) -> str | None:
         """
         Return the current Tor exit IP, or None on failure.
 
@@ -343,7 +342,7 @@ def _torrc_path_value(path: Path) -> str:
     return f'"{escaped}"'
 
 
-def _geoip_dir(binary: Path) -> Optional[Path]:
+def _geoip_dir(binary: Path) -> Path | None:
     """The expert bundle ships ``data/geoip*`` next to ``tor/``."""
     data = binary.parent.parent / "data"
     return data if (data / "geoip").is_file() else None
@@ -353,7 +352,7 @@ def _build_torrc(
     data_dir: Path,
     socks_port: int,
     control_port: int,
-    geoip_dir: Optional[Path] = None,
+    geoip_dir: Path | None = None,
 ) -> str:
     """Generate a minimal torrc for the managed Tor process."""
     lines = [

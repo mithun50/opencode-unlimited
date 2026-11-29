@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "opencode-unlimited"
-version = "0.1.0"
+version = "2026.11.29"
 description = "Local HTTP/HTTPS proxy for OpenCode with Tor, WARP, and direct egress lanes and automatic failover."
 readme = "README.md"
 license = { file = "LICENSE" }

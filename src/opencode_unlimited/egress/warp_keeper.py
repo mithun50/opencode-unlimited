@@ -8,12 +8,12 @@ Supports Windows and Linux warp-cli binary paths.
 from __future__ import annotations
 
 import asyncio
+import logging
 import shutil
 import sys
 from typing import Any
 
 from rich.console import Console
-import logging
 
 log = logging.getLogger(__name__)
 console = Console()

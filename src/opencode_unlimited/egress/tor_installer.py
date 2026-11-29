@@ -28,8 +28,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Optional
 
 import httpx
 
@@ -83,7 +83,7 @@ def _candidate_paths() -> list[Path]:
     return paths
 
 
-def find_tor_binary() -> Optional[str]:
+def find_tor_binary() -> str | None:
     """Return the full path to a tor binary, or None if Tor isn't installed."""
     found = shutil.which(_BINARY) or shutil.which("tor")
     if found:
@@ -94,7 +94,7 @@ def find_tor_binary() -> Optional[str]:
     return None
 
 
-def tor_version(binary: str) -> Optional[str]:
+def tor_version(binary: str) -> str | None:
     """First line of ``tor --version``, or None if it can't be run."""
     try:
         out = subprocess.run(
@@ -111,7 +111,7 @@ def tor_version(binary: str) -> Optional[str]:
 # ---------------------------------------------------------------------------
 
 
-def bundle_platform() -> Optional[str]:
+def bundle_platform() -> str | None:
     """Expert-bundle platform tag for this machine, e.g. ``windows-x86_64``."""
     machine = platform.machine().lower()
     arch = {
@@ -139,7 +139,7 @@ def _version_key(v: str) -> tuple[int, ...]:
     return tuple(int(p) for p in v.split("."))
 
 
-def parse_latest_stable(html: str, plat: str) -> Optional[tuple[str, str]]:
+def parse_latest_stable(html: str, plat: str) -> tuple[str, str] | None:
     """
     Find the newest *stable* expert bundle for *plat* on the download page.
     Alpha builds (e.g. ``16.0a14``) are skipped. Returns ``(version, url)``.
@@ -159,7 +159,7 @@ def parse_latest_stable(html: str, plat: str) -> Optional[tuple[str, str]]:
     return version, stable[version]
 
 
-def parse_checksum(sums_text: str, filename: str) -> Optional[str]:
+def parse_checksum(sums_text: str, filename: str) -> str | None:
     """Return the SHA-256 for *filename* from a ``sha256sum``-style listing."""
     for line in sums_text.splitlines():
         parts = line.split()
@@ -189,8 +189,8 @@ def _safe_extract(archive: Path, dest: Path) -> None:
 def install_tor_bundle(
     install_dir: Path = INSTALL_DIR,
     *,
-    progress: Optional[Callable[[int, Optional[int]], None]] = None,
-    client: Optional[httpx.Client] = None,
+    progress: Callable[[int, int | None], None] | None = None,
+    client: httpx.Client | None = None,
 ) -> Path:
     """
     Download, verify, and extract the latest stable Tor Expert Bundle.

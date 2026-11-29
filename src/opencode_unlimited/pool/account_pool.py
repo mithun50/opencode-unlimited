@@ -5,10 +5,9 @@ from __future__ import annotations
 import json
 import logging
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 from rich.table import Table
 from rich.text import Text
@@ -28,7 +27,7 @@ class Account:
     token: str
     active: bool = False
     rate_limited: bool = False
-    last_used: Optional[datetime] = None
+    last_used: datetime | None = None
 
     def masked_token(self) -> str:
         """Return token with middle chars masked."""
@@ -46,7 +45,7 @@ class Account:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "Account":
+    def from_dict(cls, data: dict) -> Account:
         last_used = data.get("last_used")
         if last_used:
             last_used = datetime.fromisoformat(last_used)
@@ -62,7 +61,7 @@ class Account:
 class AccountPool:
     """Manages a rotating pool of OpenCode accounts/tokens."""
 
-    def __init__(self, config_path: Optional[Path] = None) -> None:
+    def __init__(self, config_path: Path | None = None) -> None:
         self._accounts: list[Account] = []
         self._config_path = config_path or ACCOUNTS_FILE
         self._active_index: int = 0
@@ -154,7 +153,7 @@ class AccountPool:
     # Selection
     # ------------------------------------------------------------------
 
-    def get_active(self) -> Optional[Account]:
+    def get_active(self) -> Account | None:
         """Return the current active, non-rate-limited account."""
         if not self._accounts:
             return None
@@ -168,7 +167,7 @@ class AccountPool:
                 return acc
         return None
 
-    def rotate(self) -> Optional[Account]:
+    def rotate(self) -> Account | None:
         """Mark current account as rate-limited and switch to the next healthy one."""
         if not self._accounts:
             return None

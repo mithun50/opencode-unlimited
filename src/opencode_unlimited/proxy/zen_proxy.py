@@ -21,9 +21,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import ssl
+from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from dataclasses import dataclass, field
-from typing import Awaitable, Callable, Optional
 from urllib.parse import urlsplit
 
 import httpx
@@ -44,7 +44,7 @@ console = Console()
 ZenGuardCallback = Callable[..., Awaitable[None]]
 
 
-def parse_retry_after(value: Optional[str]) -> Optional[int]:
+def parse_retry_after(value: str | None) -> int | None:
     """Parse a ``Retry-After`` header given in seconds. Return None if absent or invalid."""
     if value is None:
         return None
@@ -107,7 +107,7 @@ class _Request:
     version: str
     headers: list[tuple[str, str]] = field(default_factory=list)
 
-    def header(self, name: str) -> Optional[str]:
+    def header(self, name: str) -> str | None:
         name = name.lower()
         for k, v in self.headers:
             if k.lower() == name:
@@ -121,7 +121,7 @@ class _Request:
         return "close" not in conn
 
 
-async def _read_head(reader: asyncio.StreamReader) -> Optional[_Request]:
+async def _read_head(reader: asyncio.StreamReader) -> _Request | None:
     """Read and parse one request head. Returns None on a clean EOF."""
     try:
         raw = await reader.readuntil(b"\r\n\r\n")
@@ -187,7 +187,7 @@ async def _read_body(reader: asyncio.StreamReader, req: _Request) -> bytes:
     return await reader.readexactly(n)
 
 
-def split_host_port(target: str, default_port: int = 443) -> Optional[tuple[str, int]]:
+def split_host_port(target: str, default_port: int = 443) -> tuple[str, int] | None:
     """Parse ``host:port`` / ``[v6]:port`` / ``host``. Returns None if invalid."""
     target = target.strip()
     if target.startswith("["):
@@ -263,13 +263,13 @@ class ZenProxy:
         self._port = port
         self._chain = proxy_chain
         self._zen_guard = zen_guard_callback
-        self._server: Optional[asyncio.AbstractServer] = None
-        self._clients: dict[Optional[str], httpx.AsyncClient] = {}
+        self._server: asyncio.AbstractServer | None = None
+        self._clients: dict[str | None, httpx.AsyncClient] = {}
         self._connections: set[asyncio.Task] = set()
         # One TLS context for all upstream clients. Building one loads the CA
         # bundle (~0.7s on Windows); per-lane contexts made the first request
         # after every rotation that much slower.
-        self._ssl_context: Optional[ssl.SSLContext] = None
+        self._ssl_context: ssl.SSLContext | None = None
         log.debug("ZenProxy created - will bind %s:%d", host, port)
 
     @property
@@ -393,7 +393,7 @@ class ZenProxy:
             return
         host, port = dest
 
-        upstream: Optional[tuple[asyncio.StreamReader, asyncio.StreamWriter]] = None
+        upstream: tuple[asyncio.StreamReader, asyncio.StreamWriter] | None = None
         for lane in self._lane_order():
             try:
                 upstream = await asyncio.wait_for(
@@ -440,7 +440,7 @@ class ZenProxy:
     # Plain HTTP
     # ------------------------------------------------------------------
 
-    def _get_client(self, proxy_url: Optional[str]) -> httpx.AsyncClient:
+    def _get_client(self, proxy_url: str | None) -> httpx.AsyncClient:
         client = self._clients.get(proxy_url)
         if client is None:
             client = httpx.AsyncClient(
@@ -503,8 +503,8 @@ class ZenProxy:
         drop |= {t.strip().lower() for t in conn_header.split(",") if t.strip()}
         headers = [(k, v) for k, v in req.headers if k.lower() not in drop]
 
-        resp: Optional[httpx.Response] = None
-        fallback: Optional[tuple[httpx.Response, bytes]] = None
+        resp: httpx.Response | None = None
+        fallback: tuple[httpx.Response, bytes] | None = None
         for attempt in range(HTTP_ATTEMPTS):
             lane = self._chain.current_lane
             last = attempt + 1 == HTTP_ATTEMPTS
@@ -546,7 +546,7 @@ class ZenProxy:
         req: _Request,
         resp: httpx.Response,
         keep_alive: bool,
-        raw_body: Optional[bytes],
+        raw_body: bytes | None,
     ) -> bool:
         try:
             no_body = (

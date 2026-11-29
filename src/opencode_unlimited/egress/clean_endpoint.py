@@ -10,8 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from dataclasses import dataclass, field
-from typing import Optional
+from dataclasses import dataclass
 
 import httpx
 from rich.console import Console
@@ -57,7 +56,7 @@ class CleanEndpointManager:
         print(manager.status_table())
     """
 
-    def __init__(self, endpoints: Optional[list[str]] = None) -> None:
+    def __init__(self, endpoints: list[str] | None = None) -> None:
         if endpoints is None:
             # Lazy import to avoid circular imports at module load time
             from opencode_unlimited.constants import CLEAN_ENDPOINTS  # type: ignore[import-not-found]
@@ -117,7 +116,7 @@ class CleanEndpointManager:
     # Selection
     # ------------------------------------------------------------------
 
-    def best_endpoint(self) -> Optional[str]:
+    def best_endpoint(self) -> str | None:
         """Return the hostname of the fastest reachable endpoint."""
         candidates = [b for b in self._results.values() if b.reachable]
         if not candidates:

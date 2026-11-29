@@ -11,13 +11,11 @@ from __future__ import annotations
 import asyncio
 import functools
 import logging
-import os
 import socket
 import subprocess
 import sys
 import threading
 import time
-from typing import Optional
 
 from opencode_unlimited.config import OCUConfig
 from opencode_unlimited.constants import CONFIG_DIR, LOG_FILE, PID_FILE
@@ -48,7 +46,7 @@ async def run_stack(
     cfg: OCUConfig,
     *,
     dashboard: bool = False,
-    stop_event: Optional[asyncio.Event] = None,
+    stop_event: asyncio.Event | None = None,
 ) -> None:
     """
     Start and run the full opencode-unlimited service stack:
@@ -73,8 +71,8 @@ async def run_stack(
     auto_resume = AutoResume(cfg)
     zen_guard = ZenGuard(proxy_chain, auto_resume_handler=auto_resume.resume)
 
-    tor_manager: Optional[TorManager] = None
-    warp_keeper: Optional[WarpKeeper] = None
+    tor_manager: TorManager | None = None
+    warp_keeper: WarpKeeper | None = None
 
     if cfg.enable_warp:
         wk = WarpKeeper()

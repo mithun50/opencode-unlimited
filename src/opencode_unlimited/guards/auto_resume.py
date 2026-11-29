@@ -12,7 +12,6 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import List, Optional
 
 import httpx
 from rich.console import Console
@@ -25,9 +24,9 @@ console = Console(stderr=True)
 # Platform-aware lockout paths
 # ---------------------------------------------------------------------------
 
-def _opencode_cache_dirs() -> List[Path]:
+def _opencode_cache_dirs() -> list[Path]:
     """Return candidate OpenCode config/cache directories for the current OS."""
-    dirs: List[Path] = []
+    dirs: list[Path] = []
 
     if sys.platform == "win32":
         appdata = os.environ.get("APPDATA") or os.path.expanduser("~\\AppData\\Roaming")
@@ -103,7 +102,7 @@ class AutoResume:
             active methods are no-ops.
         """
         self._config = config
-        self._last_resume_at: Optional[float] = None
+        self._last_resume_at: float | None = None
 
     # ------------------------------------------------------------------
     # Public async API
